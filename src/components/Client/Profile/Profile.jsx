@@ -15,9 +15,9 @@ export default function Profile() {
     const { logout, email, firstName, lastName, token } = useAuth();
 
     const [userData, setUserData] = useState({
-        email,
-        firstName,
-        lastName
+        email: email || '',
+        firstName: firstName || '',
+        lastName: lastName || ''
     });
 
     const [editMode, setEditMode] = useState(false);
@@ -41,8 +41,10 @@ export default function Profile() {
     }, [userData, wasFormSubmitted]);
     
     useEffect(() => {
-        inputRefs.current.lastName.focus();
-    }, []);
+        if (editMode && inputRefs.current.lastName) {
+            inputRefs.current.lastName.focus();
+        }
+    }, [editMode]);
 
     const handleInputChange = (e) => {
         setUserData({
@@ -123,6 +125,11 @@ export default function Profile() {
                 })
             });
 
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+
             if (!response.ok) {
                 if (response.status === 500) throw Error('Email already exists');
                 else throw Error('Response status not ok!');
@@ -138,27 +145,27 @@ export default function Profile() {
     }
 
 	return (
-		<div className="flex flex-col font-syne h-screen bg-gray-100">
+		<div className="flex flex-col font-syne min-h-screen bg-gray-100">
             {isLoading && <Loader message={loadingMessage}/>}
 			<Navbar />
-			<div className='flex flex-col p-9 gap-6 bg-gray-100'>
-				<div className='flex justify-between'>
+			<div className='flex flex-col p-4 sm:p-6 md:p-9 gap-6 bg-gray-100 max-w-7xl mx-auto w-full'>
+				<div className='flex justify-between items-center gap-3'>
 					<h1 className='text-2xl font-semibold'>Profilul meu</h1>
                     {
                         editMode ? 
-                            (<button className='py-1 px-2 bg-green-500 hover:bg-green-600 text-white text-lg rounded-lg' onClick={(e) => handleSave(e)}>
+                            (<button type="button" className='py-1.5 px-3 bg-green-500 hover:bg-green-600 text-white text-base sm:text-lg rounded-lg shrink-0' onClick={(e) => handleSave(e)}>
                                 Salveaza
                             </button>) : 
-                            (<button className='py-1 px-2 bg-ocean-200 hover:bg-ocean-300 text-white text-lg rounded-lg flex gap-1 items-center' onClick={() => setEditMode(true)}>
+                            (<button type="button" className='py-1.5 px-3 bg-ocean-200 hover:bg-ocean-300 text-white text-base sm:text-lg rounded-lg flex gap-1.5 items-center shrink-0' onClick={() => setEditMode(true)}>
                                 <img src={EditIcon} alt="Edit Icon" className='h-5'/>
-                                <p>Editare</p>
+                                <span>Editare</span>
                             </button>)
                     }
 				</div>
-				<div className='flex gap-6 flex-col md:flex-row items-center md:items-start'>
-                    <div className='flex flex-col items-center bg-white flex-1 max-w-96 p-5 rounded-lg shadow-lg'>
+				<div className='flex gap-6 flex-col md:flex-row items-stretch md:items-start'>
+                    <div className='flex flex-col items-center bg-white w-full md:flex-1 md:max-w-96 p-5 rounded-lg shadow-lg'>
                         <img src={UserIcon} alt="User Icon" className='h-20'/>
-                        <h3 className='text-ocean-200 font-medium text-lg mt-1'>{firstName + " " + lastName}</h3>
+                        <h3 className='text-ocean-200 font-medium text-lg mt-1 text-center break-words'>{`${firstName || ''} ${lastName || ''}`.trim()}</h3>
                         <div className='flex flex-col w-full gap-3 pb-4'>
                             <ErrorMessage errorMessage={formError} ariaLive="assertive" ref={formErrorRef} className={`${formError ? 'block' : 'hidden'}`}/>
                                 
@@ -170,7 +177,7 @@ export default function Profile() {
                                     name="lastName"
                                     value={userData.lastName}
                                     onChange={handleInputChange}
-                                    className='w-full py-1 px-2 border border-gray-300 rounded-md text-gray-500'
+                                    className='w-full py-1.5 px-2 border border-gray-300 rounded-md text-gray-500 disabled:bg-gray-50'
                                     ref={(ref) => (inputRefs.current.lastName = ref)}
                                     disabled={!editMode}
                                 />
@@ -185,7 +192,7 @@ export default function Profile() {
                                     name="firstName"
                                     value={userData.firstName}
                                     onChange={handleInputChange}
-                                    className='w-full py-1 px-2 border border-gray-300 rounded-md text-gray-500'
+                                    className='w-full py-1.5 px-2 border border-gray-300 rounded-md text-gray-500 disabled:bg-gray-50'
                                     ref={(ref) => (inputRefs.current.firstName = ref)}
                                     disabled={!editMode}
                                 />
@@ -200,7 +207,7 @@ export default function Profile() {
                                     name="email"
                                     value={userData.email}
                                     onChange={handleInputChange}
-                                    className='w-full py-1 px-2 border border-gray-300 rounded-md text-gray-500'
+                                    className='w-full py-1.5 px-2 border border-gray-300 rounded-md text-gray-500 disabled:bg-gray-50'
                                     ref={(ref) => (inputRefs.current.email = ref)}
                                     disabled={!editMode}
                                 />
@@ -208,21 +215,22 @@ export default function Profile() {
                             </div>
                         </div>
                     </div>
-                    <div className='flex flex-col gap-6 flex-1'>
+                    <div className='flex flex-col gap-6 flex-1 w-full'>
                         <div className='bg-white border-gray-400 h-fit rounded-lg shadow-lg p-5 flex flex-col gap-4'>
-                            <div className='flex gap-3'>
+                            <div className='flex gap-3 items-center'>
                                 <img src={SecUser} alt="User Icon" className='h-6'/>
                                 <h3 className='text-lg font-medium'>Setari Cont</h3>
                             </div>
                             <div className='flex flex-col'>
-                                <div className='flex justify-between items-center'>
+                                <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3'>
                                     <h4 className=''>Doriti sa va deconectati din aplicatie?</h4>
                                     <button 
-                                        className='bg-red-500 text-white py-1 px-2 rounded-md flex items-center gap-2 hover:bg-red-600'
+                                        type="button"
+                                        className='bg-red-500 text-white py-1.5 px-3 rounded-md flex items-center justify-center gap-2 hover:bg-red-600 w-full sm:w-auto shrink-0'
                                         onClick={logout}    
                                     >
                                         <img src={LogoutIcon} alt="Logout Icon" className='h-4'/>
-                                        <p>Deconectare</p>
+                                        <span>Deconectare</span>
                                     </button>
                                 </div>  
                             </div>

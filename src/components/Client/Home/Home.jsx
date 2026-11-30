@@ -17,8 +17,12 @@ import InfrastructureIcon from '../../../assets/legend/infrastructure.png'
 import ConstructionIcon from '../../../assets/legend/construction.png';
 import TransportIcon from '../../../assets/legend/transport.png';
 import CrashIcon from '../../../assets/legend/crash.png';
+import InfrastructurePin from '../../../assets/legend/infrastructure-pin.png';
+import ConstructionPin from '../../../assets/legend/construction-pin.png';
+import TransportPin from '../../../assets/legend/transport-pin.png';
+import AccidentPin from '../../../assets/legend/accident-pin.png';
+import DefaultPin from '../../../assets/pin-marker.png';
 import GoogleMapsIcon from '../../../assets/google-maps.png';
-import { use } from 'react';
 import { API_URL } from '../../../config.js';
 import ErrorMessage from '../../Error/Error.jsx';
 
@@ -96,27 +100,27 @@ const getPinIcon = (category) => {
     switch (category) {
         case 'Infrastructura':
             return new Icon({
-                iconUrl: "/src/assets/legend/infrastructure-pin.png",
+                iconUrl: InfrastructurePin,
                 iconSize: [48, 50]
             });
         case 'Constructii si lucrari publice':
             return new Icon({
-                iconUrl: "/src/assets/legend/construction-pin.png",
+                iconUrl: ConstructionPin,
                 iconSize: [48, 50]
             });
         case 'Transport':
             return new Icon({
-                iconUrl: "/src/assets/legend/transport-pin.png",
+                iconUrl: TransportPin,
                 iconSize: [48, 50]
             });
         case 'Accident':
             return new Icon({
-                iconUrl: "/src/assets/legend/accident-pin.png",
+                iconUrl: AccidentPin,
                 iconSize: [48, 50]
             });
         default:
             return new Icon({
-                iconUrl: "/src/assets/pin-marker.png",
+                iconUrl: DefaultPin,
                 iconSize: [48, 50]
             });
     }
@@ -218,14 +222,23 @@ const Home = () => {
     };
 
     const fetchReports = async () => {
+        const token = localStorage.getItem('token');
+        if (!token || token === 'null' || token === 'undefined') {
+            logout();
+            return;
+        }
         try {
-            const response = await fetch(`${API_URL}/api/Report/all`, {
+            const response = await fetch(`${API_URL}/api/report/all`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${token}`
                 }
             });
+            if (response.status === 401) {
+                logout();
+                return;
+            }
             if (!response.ok) {
                 throw Error('Failed to fetch reports');
             }
@@ -233,7 +246,7 @@ const Home = () => {
             const data = await response.json();
 
             console.log(data);
-            setReports(data);
+            setReports(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error(error.message);
         }
@@ -323,13 +336,18 @@ const Home = () => {
         });
 
         try {
-            const response = await fetch(`${API_URL}/api/Report`, {
+            const response = await fetch(`${API_URL}/api/report`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: formData
             })
+
+            if (response.status === 401) {
+                logout();
+                return;
+            }
 
             if (!response.ok) {
                 throw Error('Failed to submit report');
@@ -357,29 +375,29 @@ const Home = () => {
     }
 
     return (
-        <div className='h-screen flex flex-col'>
+        <div className='min-h-screen h-dvh flex flex-col overflow-hidden'>
             {isLoading && <Loader message={loadingMessage}/>}
             <Navbar />
-            <div className='bg-blue-100 relative h-full flex'>
+            <div className='bg-blue-100 relative flex-1 min-h-0 flex overflow-hidden'>
                 {/* view report modal */}
                 {isViewModalOpen && selectedReport && (
-                    <div className="flex items-center justify-center relative font-syne">
-                        <div className="bg-white w-96 shadow-lg h-full flex flex-col justify-between">
-                            <div className='flex flex-col'>
+                    <div className="fixed inset-x-0 bottom-0 top-16 sm:top-20 z-30 md:static md:inset-auto md:z-auto md:w-96 md:shrink-0 flex items-center justify-center font-syne">
+                        <div className="bg-white w-full md:w-96 shadow-lg h-full flex flex-col justify-between relative">
+                            <div className='flex-1 overflow-y-auto flex flex-col pb-4'>
                                 {
                                     selectedReport.imageUrls?.length > 0 ? (<ImageGallery images={selectedReport.imageUrls} />) :
                                     (
-                                        <div className="w-96 h-56 bg-gray-200 rounded-lg flex justify-center items-center font-mono">
+                                        <div className="w-full h-48 sm:h-56 bg-gray-200 rounded-lg flex justify-center items-center font-mono">
                                             Fara Imagini
                                         </div>
                                     )
                                 }
-                                    <h2 className="text-xl font-bold text-center mt-5">{selectedReport.title}</h2>
+                                    <h2 className="text-xl font-bold text-center mt-5 px-4 break-words">{selectedReport.title}</h2>
                                     <hr className='mt-5 bg-ocean-light h-0.5 mx-4 opacity-50 rounded-md'/>
-                                    <div className='flex justify-between mx-4 mt-5'>
+                                    <div className='flex justify-between gap-4 mx-4 mt-5'>
                                         <div className='flex flex-col'>
                                             <span className="font-medium text-ocean-light">Data si timpul</span>
-                                            <span className='font-semibold'> {new Date(selectedReport.createdAt).toLocaleDateString('en-GB', {
+                                            <span className='font-semibold text-sm sm:text-base'> {new Date(selectedReport.createdAt).toLocaleDateString('en-GB', {
                                                 day: '2-digit',
                                                 month: '2-digit',
                                                 year: 'numeric',
@@ -389,18 +407,18 @@ const Home = () => {
                                             })}
                                             </span>
                                         </div>
-                                        <div className='flex flex-col'>
+                                        <div className='flex flex-col text-right'>
                                             <span className="font-medium text-ocean-light">Categorie</span>
-                                            <span className='font-semibold'>{selectedReport.category}</span>
+                                            <span className='font-semibold text-sm sm:text-base break-words'>{selectedReport.category}</span>
                                         </div>
                                     </div>
                                     <hr className='mt-5 bg-ocean-light h-0.5 mx-4 opacity-50 rounded-md'/>
-                                    <div className='mt-5 mx-4 flex-grow flex flex-col overflow-hidden'>
+                                    <div className='mt-5 mx-4 flex flex-col'>
                                         <div className="font-medium text-ocean-light">Descriere</div>
-                                        <div>{selectedReport.description}</div>
+                                        <div className='break-words mt-1'>{selectedReport.description}</div>
                                     </div>
                             </div>
-                            <div className='bg-gray-100 h-12 flex items-center justify-end px-4'>
+                            <div className='bg-gray-100 h-12 shrink-0 flex items-center justify-end px-4'>
                                 <a
                                     target='_blank' 
                                     rel="noopener noreferrer"
@@ -412,8 +430,10 @@ const Home = () => {
                             </div>
 
                             <button 
+                                type="button"
+                                aria-label="Inchide raport"
                                 onClick={closeViewModal} 
-                                className="absolute text-lg top-2 right-2 text-white bg-gray-300 hover:bg-gray-400 z-10 px-2 rounded-full font-semibold"
+                                className="absolute text-base top-3 right-3 text-white bg-gray-600/75 hover:bg-gray-700 z-20 w-8 h-8 flex items-center justify-center rounded-full font-semibold"
                             >
                                 X
                             </button>
@@ -421,8 +441,8 @@ const Home = () => {
                     </div>
                 )}
 
-                <div className='h-full w-full relative'>
-                    <MapContainer center={[44.3100, 23.8100]} zoom={13} className={"z-0 w-full "}>
+                <div className='h-full w-full relative flex-1 min-w-0'>
+                    <MapContainer center={[44.3100, 23.8100]} zoom={13} className={"z-0 w-full h-full"}>
                         <TileLayer
                             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                             url='https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -442,14 +462,14 @@ const Home = () => {
                                         <Marker
                                             position={[report.latitude, report.longitude]}
                                             icon={getPinIcon(report.category)}
-                                            key={index}
+                                            key={report.id ?? index}
                                         >
                                             <Popup>
                                                 {/* POPUP */}
-                                                <div className="p-2 w-64 font-syne relative">
-                                                    <h2 className="text-lg font-bold text-center">{report.title}</h2>
+                                                <div className="p-1 sm:p-2 w-56 sm:w-64 font-syne relative">
+                                                    <h2 className="text-base sm:text-lg font-bold text-center break-words">{report.title}</h2>
                                                     <hr className='mx-4 bg-ocean-light h-0.5 opacity-50 rounded-md mt-2'/>
-                                                    <div className="">
+                                                    <div className="mt-1 text-xs sm:text-sm">
                                                         <p><span className="font-medium text-ocean-light">Data si timpul:</span> {new Date(report.createdAt).toLocaleDateString('en-GB', {
                                                             day: '2-digit',
                                                             month: '2-digit',
@@ -460,7 +480,7 @@ const Home = () => {
                                                         })}</p>
                                                     </div>
                                                         {/* <p><span className="font-medium text-ocean-light">Categorie:</span> {report.category}</p> */}
-                                                        <p><span className="font-medium text-ocean-light">Descriere:</span> {truncate(report.description, 80)}</p>
+                                                        <p className="text-xs sm:text-sm break-words"><span className="font-medium text-ocean-light">Descriere:</span> {truncate(report.description, 80)}</p>
                                                     {report.imageUrls?.length > 0 ? (
                                                         <Swiper
                                                             modules={[Pagination]}
@@ -469,13 +489,14 @@ const Home = () => {
                                                             pagination={{
                                                                 clickable: true,
                                                             }}
-                                                            className="w-full h-44 rounded-lg overflow-hidden"
+                                                            className="w-full h-36 sm:h-44 rounded-lg overflow-hidden mt-2"
                                                         >
-                                                            {report.imageUrls.map((image, index) => {
+                                                            {report.imageUrls.map((image, idx) => {
                                                                 return (
-                                                                    <SwiperSlide key={index}>
+                                                                    <SwiperSlide key={idx}>
                                                                         <img
                                                                             src={image}
+                                                                            alt={`Imagine ${idx + 1}`}
                                                                             className="object-cover w-full h-full"
                                                                         />
                                                                     </SwiperSlide>
@@ -483,12 +504,13 @@ const Home = () => {
                                                             })}
                                                         </Swiper>
                                                     ) : (
-                                                        <div className="w-full h-44 bg-gray-200 rounded-lg flex justify-center items-center font-mono">
+                                                        <div className="w-full h-36 sm:h-44 bg-gray-200 rounded-lg flex justify-center items-center font-mono mt-2">
                                                             No Image
                                                         </div>
                                                     )}
                     
                                                     <button
+                                                        type="button"
                                                         onClick={(e) => {
                                                             e.preventDefault();
                                                             openViewModal(report);
@@ -498,14 +520,11 @@ const Home = () => {
                                                                 map.closePopup();
                                                             }
                                                         }}
-                                                        className='w-full py-2 bg-ocean-200 text-white font-semibold rounded-3xl hover:bg-ocean-300 mt-3'>
+                                                        className='w-full py-2 bg-ocean-200 text-white font-semibold rounded-3xl hover:bg-ocean-300 mt-3 text-sm sm:text-base'>
                                                             Vezi Raport
                                                     </button>
                                                     <div 
-                                                        className='absolute -top-6 -left-7 bg-white rounded-full h-12 w-12 flex items-center justify-center p-2'
-                                                        style={{
-                                                            boxShadow: '-8px 0 8px -4px rgba(0, 0, 0, 0.2)'
-                                                        }}
+                                                        className='absolute -top-5 -left-5 sm:-top-6 sm:-left-6 bg-white rounded-full h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center p-2 shadow-md'
                                                     >
                                                         <img src={getCategoryIcon(report.category)} alt="Category Icon" className='h-5'/>
                                                     </div>
@@ -524,20 +543,21 @@ const Home = () => {
                     {
                         isPlacingMarker ? 
                         (
-                            <div className='bg-white border border-gray-300 rounded-2xl px-2 pb-5 font-syne absolute top-4 left-14 z-10'>
+                            <div className='bg-white border border-gray-300 rounded-2xl px-3 pb-4 font-syne absolute top-3 left-14 right-3 sm:right-auto sm:top-4 sm:left-14 z-30 shadow-md max-w-xs'>
                                 <div className='flex justify-end'>
-                                    <button onClick={handleTogglePlaceMarker} className='font-syne text-lg text-white px-2 mt-2 mb-1 font-semibold bg-gray-300 hover:bg-gray-400 rounded-full'>
+                                    <button type="button" aria-label="Anuleaza plasarea" onClick={handleTogglePlaceMarker} className='font-syne text-sm sm:text-base text-white w-7 h-7 flex items-center justify-center mt-2 mb-1 font-semibold bg-gray-400 hover:bg-gray-500 rounded-full'>
                                         X
                                     </button>
                                 </div>
-                                <div className='px-6 pb-2 pt-1 max-w-48 text-center'>
+                                <div className='px-3 pb-1 pt-1 text-center text-sm sm:text-base'>
                                     Faceti click pe harta unde s-a intamplat evenimentul
                                 </div>
                             </div>
                         ) : 
                         (
                             <button
-                                className="absolute top-4 left-14 z-10 bg-white border border-gray-300 rounded-2xl px-4 py-2 font-syne font-semibold text-xl"
+                                type="button"
+                                className="absolute top-3 left-14 sm:top-4 sm:left-14 z-20 bg-white border border-gray-300 rounded-xl sm:rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 font-syne font-semibold text-sm sm:text-lg md:text-xl shadow-md hover:bg-gray-50"
                                 disabled={createReportModalOpen}
                                 style={{ opacity: createReportModalOpen ? 0.5 : 1 }}
                                 onClick={handleTogglePlaceMarker}
@@ -548,43 +568,44 @@ const Home = () => {
                     }
 
                     {/* toggle legend */}
-                    <div className='absolute top-4 right-4 z-10' style={{ opacity: createReportModalOpen ? 0.5 : 1 }}>
+                    <div className={`absolute top-3 right-3 sm:top-4 sm:right-4 ${showLegend ? 'z-30' : 'z-20'} ${isPlacingMarker ? 'hidden sm:block' : ''}`} style={{ opacity: createReportModalOpen ? 0.5 : 1 }}>
                         {!showLegend ? (
                             <button 
+                                type="button"
                                 onClick={toggleLegend} 
                                 disabled={createReportModalOpen} 
-                                className='bg-white border border-gray-300 rounded-2xl px-4 py-2 font-syne font-semibold text-xl'>Legenda</button>
+                                className='bg-white border border-gray-300 rounded-xl sm:rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 font-syne font-semibold text-sm sm:text-lg md:text-xl shadow-md hover:bg-gray-50'>Legenda</button>
                         ) : (
-                            <div className='bg-white border border-gray-300 rounded-2xl px-2 pb-5 font-syne'>
+                            <div className='bg-white border border-gray-300 rounded-2xl px-2 pb-4 font-syne shadow-lg w-72 max-w-[calc(100vw-1.5rem)]'>
                                 <div className='flex justify-end'>
-                                    <button onClick={toggleLegend} className='font-syne text-lg px-2 mt-2 mb-1 font-semibold text-white bg-gray-300 hover:bg-gray-400 rounded-full'>
+                                    <button type="button" aria-label="Inchide legenda" onClick={toggleLegend} className='font-syne text-sm sm:text-base w-7 h-7 flex items-center justify-center mt-2 mb-1 font-semibold text-white bg-gray-400 hover:bg-gray-500 rounded-full'>
                                         X
                                     </button>
                                 </div>
-                                <div className='px-2 pb-2 pt-1 flex flex-col gap-4'>
-                                    <div className='flex items-center gap-4'>
+                                <div className='px-2 pb-1 pt-1 flex flex-col gap-3 sm:gap-4'>
+                                    <div className='flex items-center gap-3 sm:gap-4'>
                                         <div className='basis-1/6 flex justify-center items-center'>
-                                            <img src={InfrastructureIcon} alt="" className='h-9'/>
+                                            <img src={InfrastructureIcon} alt="Infrastructura" className='h-8 sm:h-9'/>
                                         </div>
-                                        <p className='text-md text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Infrastructura</p>
+                                        <p className='text-sm sm:text-base text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Infrastructura</p>
                                     </div>
-                                    <div className='flex items-center gap-4'>
+                                    <div className='flex items-center gap-3 sm:gap-4'>
                                         <div className='basis-1/6 flex justify-center items-center'>
-                                            <img src={TransportIcon} alt="" className='h-9'/>
+                                            <img src={TransportIcon} alt="Transport" className='h-8 sm:h-9'/>
                                         </div>
-                                        <p className='text-md text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Transport</p>
+                                        <p className='text-sm sm:text-base text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Transport</p>
                                     </div>
-                                    <div className='flex items-center gap-4'>
+                                    <div className='flex items-center gap-3 sm:gap-4'>
                                         <div className='basis-1/6 flex justify-center items-center'>
-                                            <img src={ConstructionIcon} alt="" className='h-9'/>
+                                            <img src={ConstructionIcon} alt="Constructii si lucrari publice" className='h-8 sm:h-9'/>
                                         </div>
-                                        <p className='text-md text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Constructii si lucrari publice</p>
+                                        <p className='text-sm sm:text-base text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Constructii si lucrari publice</p>
                                     </div>
-                                    <div className='flex items-center gap-4'>
+                                    <div className='flex items-center gap-3 sm:gap-4'>
                                         <div className='basis-1/6 flex justify-center items-center'>
-                                            <img src={CrashIcon} alt="" className='h-9'/>
+                                            <img src={CrashIcon} alt="Accident" className='h-8 sm:h-9'/>
                                         </div>
-                                        <p className='text-md text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Accident</p>
+                                        <p className='text-sm sm:text-base text-center px-3 py-2 bg-ocean-200 text-white rounded-2xl basis-5/6'>Accident</p>
                                     </div>
                                 </div>
                             </div>
@@ -595,23 +616,27 @@ const Home = () => {
             
             {/* create report modal */}
             {createReportModalOpen && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 font-syne">
-                <div className="bg-white p-6 rounded-lg w-96 relative bg-gradient-to-b">
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 p-4 overflow-y-auto font-syne">
+                <div className="bg-white p-5 sm:p-6 rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto relative my-auto shadow-xl">
                     <h2 className="text-xl font-bold mb-2 text-center">Creeaza Raport</h2>
                     <ErrorMessage errorMessage={formError} ariaLive="assertive" ref={formErrorRef} className={`${formError ? 'block' : 'hidden'}`}/>
-                    <p className="text-sm text-gray-600">Lat: {clickedLocation.lat}, Lng: {clickedLocation.lng}</p>
+                    {clickedLocation && (
+                        <p className="text-xs sm:text-sm text-gray-600 text-center">
+                            Lat: {clickedLocation.lat.toFixed(5)}, Lng: {clickedLocation.lng.toFixed(5)}
+                        </p>
+                    )}
 
-                    <label className="block mt-3 text-sm font-medium">Categorie*</label>
+                    <label htmlFor="category" className="block mt-3 text-sm font-medium">Categorie*</label>
                     <select
                         name="category"
                         id="category"
                         value={reportDetails.category}
                         onChange={handleInputChange}
                         ref={(ref) => inputRefs.current.category = ref}
-                        className="w-full border p-2 rounded-md"
+                        className="w-full border p-2 rounded-md bg-white"
                         required
                     >
-                        <option value="">Selecteza o categorie</option>
+                        <option value="">Selecteaza o categorie</option>
                         <option value="Infrastructura">Infrastructura</option>
                         <option value="Accident">Accident</option>
                         <option value="Transport">Transport</option>
@@ -619,7 +644,7 @@ const Home = () => {
                     </select>
                     {getErrorMessage('category')}
 
-                    <label className="block mt-3 text-sm font-medium">Titlu*</label>
+                    <label htmlFor="title" className="block mt-3 text-sm font-medium">Titlu*</label>
                     <input
                         maxLength={50}
                         type="text"
@@ -633,11 +658,12 @@ const Home = () => {
                     />
                     {getErrorMessage('title')}
 
-                    <label className="block mt-3 text-sm font-medium">Descriere*</label>
+                    <label htmlFor="description" className="block mt-3 text-sm font-medium">Descriere*</label>
                     <textarea
                         maxLength={255}
                         name="description"
                         id="description"
+                        rows={3}
                         value={reportDetails.description}
                         onChange={handleInputChange}
                         ref={(ref) => inputRefs.current.description = ref}
@@ -646,7 +672,7 @@ const Home = () => {
                     />
                     {getErrorMessage('description')}
 
-                    <label className='block mt-3 text-sm font-medium'>Imagini</label>
+                    <label htmlFor="images" className='block mt-3 text-sm font-medium'>Imagini</label>
                     <input 
                         type="file" 
                         name='images'
@@ -656,7 +682,7 @@ const Home = () => {
                         accept='image/*'
                         multiple
                     />
-                    <label htmlFor="images" className='cursor-pointer w-full flex justify-center items-center h-36 text-ocean-200 border border-ocean-200 border-opacity-60 rounded-lg hover:shadow-inner'>
+                    <label htmlFor="images" className='cursor-pointer w-full flex justify-center items-center h-28 sm:h-36 text-ocean-200 border border-ocean-200 border-opacity-60 rounded-lg hover:shadow-inner mt-1'>
                         {
                             reportDetails.images.length > 0 ? (
                                 <p>{reportDetails.images.length} imagini selectate</p>
@@ -668,10 +694,10 @@ const Home = () => {
                     </label>
 
                     <div className="flex justify-center mt-4">
-                        <button onClick={handleSubmit} className="px-4 py-1 bg-ocean-200 text-white rounded-lg hover:bg-ocean-light">Trimite Raport</button>
+                        <button type="button" onClick={handleSubmit} className="px-5 py-2 bg-ocean-200 text-white rounded-lg hover:bg-ocean-light font-semibold">Trimite Raport</button>
                     </div>
 
-                    <button onClick={() => setCreateReportModalOpen(false)} className="mr-2 absolute top-3 left-5 text-ocean-light rounded-md font-semibold text-4xl">{"<"}</button>
+                    <button type="button" aria-label="Inchide formular" onClick={() => setCreateReportModalOpen(false)} className="absolute top-3 left-4 text-ocean-light hover:text-ocean-dark rounded-md font-semibold text-3xl leading-none px-2 py-1">{"<"}</button>
                 </div>
             </div>
             )}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext.jsx';
 
 import sha256 from 'js-sha256';
@@ -126,7 +126,7 @@ const Register = () => {
 
         try {
             setIsLoading(true);
-            const response = await fetch(`${API_URL}/api/auth/register`, {
+            const response = await fetch(`${API_URL}/api/Auth/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -245,11 +245,11 @@ const Register = () => {
                         {getErrorMessage('confirmPassword')}
                     </Input>
                     
-                    <p className="text-centero mt-6 mb-3 text-sm">
+                    <p className="text-center mt-6 mb-3 text-sm">
                         Ai deja un cont?{' '}
-                        <a href="/login" className="text-ocean-200 hover:underline">
+                        <Link to="/login" className="text-ocean-200 hover:underline">
                             Conecteaza-te
-                        </a>
+                        </Link>
                     </p>
 
                     <SubmitButton name="Creeaza cont"/>

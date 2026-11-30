@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext.jsx';
 
 import sha256 from 'js-sha256';
@@ -101,10 +102,11 @@ const Login = () => {
                         required
                     />
 
-                    <div className='flex items-center justify-between w-full text-sm'>
+                    <div className='flex flex-wrap items-center justify-between gap-2 w-full text-sm'>
                         <div className='flex items-center'>
                             <input 
                                 type="checkbox" 
+                                id="remember"
                                 name="remember" 
                                 className='mr-2 w-4 h-4'
                                 checked={rememberMe}
@@ -112,16 +114,16 @@ const Login = () => {
                             />
                             <label htmlFor="remember">Tine-ma minte</label>
                         </div>
-                        <a href="/forgot-password" className="text-ocean-200 hover:underline">
+                        <Link to="/forgot-password" className="text-ocean-200 hover:underline">
                             Ai uitat parola?
-                        </a>
+                        </Link>
                     </div>
 
                     <p className="text-center mt-9 mb-3 text-sm">
                         Nu ai cont?{' '}
-                        <a href="/register" className="text-ocean-200 hover:underline">
+                        <Link to="/register" className="text-ocean-200 hover:underline">
                             Inregistreaza-te
-                        </a>
+                        </Link>
                     </p>
 
                     <SubmitButton name='Conecteaza-te' />

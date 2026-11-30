@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { API_URL } from '../../../config';
 import { useAuth } from '../../../context/AuthContext.jsx';
@@ -80,8 +80,8 @@ const ForgotPassword = () => {
             {isLoading && <Loader message='Resetting Password'/>} 
             <AuthFormContainer>
                 <Logo />
-                <Title title='Reset Password' className={isSuccessful && 'hidden'}/>
-                <AuthForm onSubmit={submit} noValidate className={isSuccessful && 'hidden'}>
+                <Title title='Reset Password' className={isSuccessful ? 'hidden' : ''}/>
+                <AuthForm onSubmit={submit} noValidate className={isSuccessful ? 'hidden' : ''}>
                     <ErrorMessage errorMessage={formError} ariaLive="assertive" ref={formErrorRef} className={`${formError ? 'block' : 'hidden'}`}/>
 
                     <Input 
@@ -100,12 +100,11 @@ const ForgotPassword = () => {
                 </AuthForm>
 
                 {isSuccessful && 
-                    <div className='text-blue-500 font-medium mt-3'>
+                    <div className='text-blue-500 font-medium mt-3 text-center space-y-2'>
                         <p>Please check your email for your new password</p> 
-                        <a href="/login" className="text-blue-500 underline">
+                        <Link to="/login" className="inline-block text-ocean-200 underline">
                             Log In
-                        </a>
-
+                        </Link>
                     </div>
                 }
             
