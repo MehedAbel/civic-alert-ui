@@ -76,7 +76,7 @@ const Login = () => {
                 <Logo />
                 <Title title='Bun venit'/>
                 <AuthForm onSubmit={submit} noValidate>
-                    <ErrorMessage errorMessage={formError} ariaLive="assertive" ref={formErrorRef} className={`${formError ? 'block' : 'hidden'}`}/>
+                    <ErrorMessage errorMessage={formError} ariaLive="assertive" ref={formErrorRef} className={`${formError ? 'block' : 'hidden'}`} id='loginErrorMessage'/>
 
                     <Input 
                         label='Email'
