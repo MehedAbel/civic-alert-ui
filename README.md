@@ -1,6 +1,10 @@
 # Read First
-This is the frontend code for the Civic Alert Project.
-You can visit the API/Backend Repository [here](https://github.com/MehedAbel/civic-alert-api).
+- This is the frontend code for the Civic Alert Project.       
+- You can visit the app on [civic-alert.42859521.xyz](https://civic-alert.42859521.xyz).        
+  Create an user with a mock email address and explore the app.      
+  You might need to wait a few minutes for the API App Service in Azure to start after the first API request.         
+- You can visit the API/Backend Repository [here](https://github.com/MehedAbel/civic-alert-api).      
+- Selenium tests [here](https://github.com/MehedAbel/civic-alert-selenium).
 
 # Civic Alert
 ## About
